@@ -1,0 +1,251 @@
+
+<h2 class="sr-only">Zero Markets staff directory — searchable by name, title, or email, filterable by department</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{padding:1.5rem 0}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.header-left{flex:1}
+.header-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.header-sub{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.stat-chips{display:flex;gap:8px}
+.stat-chip{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 14px;text-align:center}
+.stat-chip-num{font-size:20px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.stat-chip-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;align-items:center}
+.search-wrap{position:relative;flex:1}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--color-text-secondary);pointer-events:none}
+#search{width:100%;padding:7px 10px 7px 32px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+#search:focus{outline:none;border-color:var(--color-border-primary);box-shadow:0 0 0 2px rgba(24,95,165,.12)}
+.sort-select{font-size:12px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer}
+.pills-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.pill{font-size:12px;padding:4px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .12s;white-space:nowrap}
+.pill:hover{border-color:var(--color-border-primary);color:var(--color-text-primary)}
+.pill.active{border-color:transparent;color:#fff}
+.result-bar{font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.result-bar b{color:var(--color-text-primary);font-weight:500}
+.dept-block{margin-bottom:1.75rem}
+.dept-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;user-select:none}
+.dept-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dept-label{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.dept-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:400}
+.dept-toggle{margin-left:auto;font-size:14px;color:var(--color-text-secondary);transition:transform .18s}
+.dept-toggle.closed{transform:rotate(-90deg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;cursor:pointer;transition:border-color .12s,background .12s;position:relative;overflow:hidden}
+.card:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.card-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0}
+.card-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;margin-top:4px}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;letter-spacing:.3px}
+.card-name{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.3;word-break:break-word}
+.card-title{font-size:12px;color:var(--color-text-secondary);line-height:1.4;padding-top:2px}
+.card-footer{margin-top:10px;padding-top:8px;border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:6px}
+.card-email{font-size:11px;color:var(--color-text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.copy-btn{border:none;background:none;cursor:pointer;color:var(--color-text-secondary);padding:0;font-size:14px;flex-shrink:0;opacity:0;transition:opacity .12s}
+.card:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--color-text-primary)}
+.empty{text-align:center;padding:3rem 0;color:var(--color-text-secondary);font-size:13px}
+.empty i{font-size:28px;display:block;margin-bottom:8px;opacity:.4}
+.modal-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:50;align-items:flex-start;justify-content:center;padding-top:40px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);width:min(360px,92%);overflow:hidden}
+.modal-top{padding:20px 20px 16px;position:relative}
+.modal-accent{height:4px;position:absolute;top:0;left:0;right:0}
+.modal-close{position:absolute;top:12px;right:12px;background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:18px;line-height:1}
+.modal-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500;margin-bottom:12px;margin-top:8px}
+.modal-name{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.modal-jobtitle{font-size:13px;color:var(--color-text-secondary);margin-top:3px}
+.modal-body{padding:0 20px 20px}
+.modal-field{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:0.5px solid var(--color-border-tertiary)}
+.modal-field i{font-size:16px;color:var(--color-text-secondary);width:18px;flex-shrink:0}
+.modal-field-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:1px}
+.modal-field-val{font-size:13px;color:var(--color-text-primary)}
+.modal-field-val.link{color:#185FA5;cursor:pointer}
+.toast{position:absolute;bottom:16px;right:16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 14px;font-size:12px;color:var(--color-text-primary);opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+</style>
+
+<div class="root" id="root">
+  <div class="header">
+    <div class="header-left">
+      <div class="header-title">Zero Markets — people</div>
+      <div class="header-sub">102 staff across 17 departments</div>
+    </div>
+    <div class="stat-chips">
+      <div class="stat-chip"><div class="stat-chip-num" id="sc-total">102</div><div class="stat-chip-label">staff</div></div>
+      <div class="stat-chip"><div class="stat-chip-num" id="sc-depts">17</div><div class="stat-chip-label">teams</div></div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="search" placeholder="Search name, title or email…" autocomplete="off">
+    </div>
+    <select class="sort-select" id="sort-sel">
+      <option value="name">A → Z</option>
+      <option value="dept">By team</option>
+    </select>
+  </div>
+  <div class="pills-wrap" id="pills"></div>
+  <div class="result-bar" id="result-bar"></div>
+  <div id="content"></div>
+  <div class="toast" id="toast">Copied</div>
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="modal-accent" id="m-accent"></div>
+        <button class="modal-close" id="modal-close" aria-label="Close"><i class="ti ti-x"></i></button>
+        <div class="modal-avatar" id="m-av"></div>
+        <div class="modal-name" id="m-name"></div>
+        <div class="modal-jobtitle" id="m-job"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <i class="ti ti-users" aria-hidden="true"></i>
+          <div><div class="modal-field-label">Team</div><div class="modal-field-val" id="m-dept"></div></div>
+        </div>
+        <div class="modal-field">
+          <i class="ti ti-mail" aria-hidden="true"></i>
+          <div><div class="modal-field-label">Email</div><div class="modal-field-val link" id="m-email"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEPT_MAP={'Budget Team':'Marketing Team'};
+
+const RAW=[{"name":"Adrian Yap","email":"adrian.y@zeromarkets.com","title":"","dept":"Brazil Team"},{"name":"André Dias","email":"andre.d@zeromarketsbrasil.com.br","title":"Compliance Officer (Brazil)","dept":"Brazil Team"},{"name":"Bruno Carvalho da Silva","email":"c.bruno@zeromarkets.com","title":"Video Editor","dept":"Marketing Team"},{"name":"Chako Zhu","email":"zhaoyang.z@zeromarkets.com","title":"","dept":"IT Team"},{"name":"Enrique Andrés Charry Clavijo","email":"c.enrique@zeromarkets.com","title":"Account Manager (Customer Success)","dept":"LATAM Sales Team"},{"name":"Evandro Martins Arruda da Silva","email":"m.evandro@zeromarkets.com","title":"Support Agent","dept":"Support Team"},{"name":"Felipe Campos","email":"c.felipe@zeromarkets.com","title":"Video Editor","dept":"Marketing Team"},{"name":"Felipe Henriques dos Santos","email":"felipe.s@zeromarkets.com","title":"Graphic Designer","dept":"Marketing Team"},{"name":"Felipe Zaia","email":"z.felipe@zeromarkets.com","title":"Head of Growth & Strategy","dept":"Marketing Team"},{"name":"Gina Wang","email":"gina.w@zeromarkets.com","title":"","dept":"Product Team"},{"name":"Ithamar Filho","email":"ithamar.f@zeromarkets.com","title":"UX/UI Designer","dept":"Marketing Team"},{"name":"Marcos Praça","email":"marcos.p@zeromarketsbrasil.com.br","title":"Senior Analyst","dept":"Brazil Team"},{"name":"Mariana Olek","email":"p.mariana@zeromarkets.com","title":"Marketing Assistant","dept":"Marketing Team"},{"name":"Patrick Pei","email":"patrick.p@zeromarkets.com","title":"","dept":"VN Team"},{"name":"Pedro Abduny","email":"a.pedro@zeromarkets.com","title":"Senior UI/UX Designer","dept":"Marketing Team"},{"name":"Peijing Jia","email":"peijingjia@zeromarkets.com","title":"","dept":""},{"name":"Rick Williams","email":"rick.w@zeromarkets.com","title":"","dept":""},{"name":"Robin Liu","email":"robin.l@zeromarkets.com","title":"Director of Zero Markets (Singapore)","dept":"SG Team"},{"name":"Robson Thiago Guedes Da Silva","email":"robson@zeromarkets.com","title":"","dept":""},{"name":"Rodrigo de Mello","email":"m.rodrigo@zeromarkets.com","title":"Account Manager (Customer Success)","dept":"BR Sales Team"},{"name":"Seungwoo Hong (Pippin)","email":"seungwoo.h@zeromarkets.com","title":"Video Content Creator","dept":"KR Team"},{"name":"Viky Gavrielidou","email":"g.viky@zeromarkets.com","title":"","dept":"Compliance Team"},{"name":"Vitória Arantes","email":"vitoria.a@zeromarkets.com","title":"Support Agent","dept":"Onboarding Team"},{"name":"Felipe Delgado","email":"d.felipe@zeromarkets.com","title":"Account Manager","dept":"BR Sales Team"},{"name":"Guilherme Rossi","email":"guilherme@zeromarkets.com","title":"Operations Manager (Brazil)","dept":"Support Team"},{"name":"Luiz Alegria","email":"luizeduardo@zeromarkets.com","title":"Support Agent","dept":"Support Team"},{"name":"Otávio Araújo","email":"otavio.a@zeromarketsbrasil.com.br","title":"Senior Securities Advisor","dept":"Brazil Team"},{"name":"Frank Wang","email":"frank.w@zeromarkets.com","title":"Chief Technology Officer (CTO)","dept":"IT Team"},{"name":"Allysson Barros","email":"allysson.b@zeromarkets.com","title":"Performance Media Strategist","dept":"Marketing Team"},{"name":"Michael Yang","email":"michael.y@zeromarkets.com","title":"Head of Information Technology","dept":"IT Team"},{"name":"Adriano Cesar Rocco Pardi","email":"r.adriano@zeromarkets.com","title":"Sales & Partnership Manager (Brazil)","dept":"BR Sales Team"},{"name":"Amanda Chen","email":"amanda.c@zeromarkets.com","title":"Budget Controller","dept":"Budget Team"},{"name":"Aria Wang","email":"aria.w@zeromarkets.com","title":"Junior Financial Operation Officer","dept":"Finance Team"},{"name":"Chris Fan","email":"chris.f@zeromarkets.com","title":"Compliance Manager","dept":"Compliance Team"},{"name":"Coco Yang","email":"coco.y@zeromarkets.com","title":"","dept":"Product Team"},{"name":"Davi Almeida","email":"davi.a@zeromarkets.com","title":"Video Editor","dept":"Marketing Team"},{"name":"Divi Wang","email":"divi.w@zeromarkets.com","title":"Finance Operations Officer","dept":"Finance Team"},{"name":"Dongmei Mao (Maggie)","email":"maggie.m@zeromarkets.com","title":"HRBP","dept":"HR Team"},{"name":"Everaldo Shirley Martinelli Júnior","email":"s.everaldo@zeromarkets.com","title":"Client Onboarding Assistant","dept":"Support Team"},{"name":"Gabriel Santos Lima","email":"l.gabriel@zeromarkets.com","title":"Support Agent","dept":"Support Team"},{"name":"Gabriel Soares de Olinda Aprobato","email":"s.gabriel@zeromarkets.com","title":"Client Onboarding Assistant","dept":"Onboarding Team"},{"name":"Hoyeon Kang (Sarah)","email":"hoyeon.k@zeromarkets.com","title":"Content Creator","dept":"KR Team"},{"name":"Hyunjee Lee (Maxine)","email":"hyunjee.l@zeromarkets.com","title":"KR Team","dept":"KR Team"},{"name":"Iris Wu","email":"iris.w@zeromarkets.com","title":"Compliance Specialist","dept":"Compliance Team"},{"name":"Jade Nguyen","email":"jade.n@zeromarkets.com","title":"","dept":"VN Team"},{"name":"João Pedro Pascuti","email":"p.joao@zeromarkets.com","title":"Video Editor","dept":"Marketing Team"},{"name":"Jonathan Xiao","email":"jonathan.x@zeromarkets.com","title":"Business Development Manager","dept":""},{"name":"Julio Cesar Correia Silva","email":"c.julio@zeromarkets.com","title":"Client Onboarding Assistant","dept":"Onboarding Team"},{"name":"Kris Liu","email":"kris.l@zeromarkets.com","title":"Risk & Dealing Officer","dept":"Risk Team"},{"name":"Leandro Maia Vitoriano de Sousa","email":"m.leandro@zeromarkets.com","title":"Support Agent","dept":"Support Team"},{"name":"Leonardo Marinoni Righetto","email":"leonardo.r@zeromarkets.com","title":"Account Manager (Customer Success)","dept":"LATAM Sales Team"},{"name":"Leticia Magalhães","email":"m.leticia@zeromarkets.com","title":"Marketing Coordinator","dept":"Brazil Team"},{"name":"Lorena Elorza Requelme","email":"lorena.e@zeromarkets.com","title":"Marketing Assistant (LATAM)","dept":"Marketing Team"},{"name":"Mark Fan","email":"mark.f@zeromarkets.co.nz","title":"Head of Compliance","dept":"Compliance Team"},{"name":"Matheus Silva","email":"s.matheus@zeromarkets.com","title":"Support Manager (Brazil)","dept":"Support Team"},{"name":"Nichole Tan","email":"nichole.t@zeromarkets.com","title":"Compliance Specialist","dept":"Compliance Team"},{"name":"Peter Hu","email":"peter.h@zeromarkets.com","title":"","dept":""},{"name":"Rogan Wong","email":"rogan.w@zeromarkets.com","title":"","dept":""},{"name":"Santiago Pérez Eyzaguirre","email":"santiago.p@zeromarkets.com","title":"Account Manager (Customer Success)","dept":"LATAM Sales Team"},{"name":"Stephanie Endres Galan Marin","email":"stephanie@zeromarketsbrasil.com.br","title":"Regional Marketing Manager","dept":"Brazil Team"},{"name":"Vinícius Francalassi","email":"vinicius.f@zeromarkets.com","title":"Support Agent","dept":"Onboarding Team"},{"name":"Wagner Pereira de Souza","email":"p.wagner@zeromarkets.com","title":"Junior Graphic & Motion Designer","dept":"Marketing Team"},{"name":"Yao Ma","email":"yao.m@zeromarkets.com","title":"Research & Development","dept":""},{"name":"Yasmine Sun","email":"yasmine.s@zeromarkets.com","title":"Finance Operations Officer","dept":"Finance Team"},{"name":"Ajay Mohan","email":"ajay.m@zeromarkets.com","title":"Senior IT Officer","dept":"IT Team"},{"name":"Daniel Yang","email":"daniel.y@zeromarkets.co.nz","title":"Junior Business developer","dept":""},{"name":"Dennis Chen","email":"dennis.c@zeromarkets.com","title":"","dept":""},{"name":"Frank Zeng","email":"frank.z@zeromarkets.com","title":"","dept":"IT Team"},{"name":"Henry Heng","email":"henry.h@zeromarkets.com","title":"Senior Operation Officer","dept":"Operation Team"},{"name":"Keyu Bai (Freya)","email":"keyu.b@zeromarkets.com","title":"Product Designer","dept":"Product Team"},{"name":"Mia Wang","email":"mia.w@zeromarkets.com","title":"Human Resource Officer","dept":"HR Team"},{"name":"Muhammad Umer","email":"u.muhammad@zeromarkets.com","title":"Risk Manager","dept":"Risk Team"},{"name":"Tina Zeng","email":"tina.z@zeromarkets.com","title":"Compliance Specialist","dept":"Compliance Team"},{"name":"Vinicius Torres","email":"vinicius.t@zeromarkets.com","title":"Marketing Coordinator","dept":"Marketing Team"},{"name":"Yaqi Zhang","email":"yaqi.z@zeromarkets.com","title":"Business Development Manager","dept":""},{"name":"Yolanda Liu","email":"yolanda.l@zeromarkets.co.nz","title":"AML/CFT Officer","dept":"Compliance Team"},{"name":"Yuxin Zhang","email":"yuxin.z@zeromarkets.com","title":"Project Manager","dept":""},{"name":"Ivy Sun","email":"rui.s@zeromarkets.com","title":"Operation Officer","dept":"Finance Team"},{"name":"Maggie Qian","email":"maggie.q@zeromarkets.com","title":"Operation Officer","dept":"Finance Team"},{"name":"Daniel Ribeiro","email":"r.daniel@zeromarkets.com","title":"Support Agent","dept":"Brazil Team"},{"name":"Winnie Dong","email":"winnie.d@zeromarkets.com","title":"Head of Finance","dept":"Finance Team"},{"name":"Yufan Wei","email":"yufan.w@zeromarkets.com","title":"Head of Operations","dept":"Operation Team"},{"name":"Paddy Zhang","email":"paddy.z@zeromarkets.com","title":"Managing Director","dept":"Director"},{"name":"Victor Adriel","email":"a.victor@zeromarkets.com","title":"Account Manager (Customer Success)","dept":"BR Sales Team"},{"name":"Amelia Wang","email":"amelia.w@zeromarkets.com","title":"Compliance Specialist","dept":"Compliance Team"},{"name":"Loraine Luo","email":"loraine.l@zeromarkets.com","title":"","dept":"Marketing Team"},{"name":"Alex Jin","email":"j.alex@zeromarkets.com","title":"Business Developer","dept":"KR Team"},{"name":"Edson Portilho","email":"p.edson@zeromarkets.com","title":"Head of Marketing","dept":"Brazil Team"},{"name":"Fabio Checchi","email":"c.fabio@zeromarkets.com","title":"Head of Business Development (LATAM)","dept":"Brazil Team"},{"name":"Froggen Wang","email":"Jinyuan.w@zeromarkets.com","title":"Product Manager","dept":"Product Team"},{"name":"Gustavo Rezende","email":"gustavo@zeromarkets.com","title":"Sales & Partnership Manager (LATAM)","dept":"Brazil Team"},{"name":"Ja Hyeon Do","email":"d.ja@zeromarkets.com","title":"Business Developer","dept":"KR Team"},{"name":"Jolin Li","email":"jolin.l@zeromarkets.com","title":"Junior Project Coordinator","dept":""},{"name":"Rex Mak","email":"rex.m@zeromarkets.com","title":"Risk and Dealing Officer","dept":"Risk Team"},{"name":"Tony Shin","email":"tony.s@zeromarkets.com","title":"Business Developer","dept":"KR Team"},{"name":"Karson Chang","email":"Karson.c@zeromarkets.com","title":"Global Operation Manager","dept":"Operation Team"},{"name":"Nick Park","email":"nick.g@zeromarkets.com","title":"Head of Asia & General Manager","dept":"KR Team"},{"name":"Nikki Wang","email":"w.nikki@zeromarkets.com","title":"Data Research Manager","dept":"Marketing Team"},{"name":"Sunmi Joo","email":"j.sunmi@zeromarkets.com","title":"Business Development Manager","dept":"KR Team"},{"name":"Coyote Zhong","email":"z.coyote@zeromarkets.com","title":"Chief Operating Officer","dept":"Risk Team"}];
+
+const STAFF=RAW.map(s=>({...s,dept:DEPT_MAP[s.dept]||s.dept}));
+
+const PALETTE=[
+  {bg:'#E6F1FB',fg:'#0C447C',dot:'#378ADD'},
+  {bg:'#E1F5EE',fg:'#085041',dot:'#1D9E75'},
+  {bg:'#EEEDFE',fg:'#3C3489',dot:'#7F77DD'},
+  {bg:'#FAEEDA',fg:'#633806',dot:'#EF9F27'},
+  {bg:'#FAECE7',fg:'#712B13',dot:'#D85A30'},
+  {bg:'#FBEAF0',fg:'#72243E',dot:'#D4537E'},
+  {bg:'#EAF3DE',fg:'#27500A',dot:'#639922'},
+  {bg:'#FCEBEB',fg:'#791F1F',dot:'#E24B4A'},
+  {bg:'#F1EFE8',fg:'#444441',dot:'#888780'},
+];
+
+const allDepts=[...new Set(STAFF.map(s=>s.dept||'Unassigned'))].sort();
+const deptPal={};
+allDepts.forEach((d,i)=>deptPal[d]=PALETTE[i%PALETTE.length]);
+
+function ini(name){const p=name.trim().split(/\s+/);return p.length===1?p[0][0].toUpperCase():(p[0][0]+p[p.length-1][0]).toUpperCase();}
+
+let activeDept='all',collapsed={},toastTimer;
+
+function filtered(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  const sort=document.getElementById('sort-sel').value;
+  let list=STAFF.filter(s=>{
+    const d=s.dept||'Unassigned';
+    const dm=activeDept==='all'||d===activeDept;
+    if(!q)return dm;
+    return dm&&(s.name.toLowerCase().includes(q)||s.title.toLowerCase().includes(q)||s.email.toLowerCase().includes(q));
+  });
+  if(sort==='name')list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+  return list;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+function copyEmail(e,email){e.stopPropagation();navigator.clipboard.writeText(email).then(()=>showToast('Email copied'));}
+
+function openModal(p){
+  const pal=deptPal[p.dept||'Unassigned'];
+  document.getElementById('m-accent').style.background=pal.dot;
+  document.getElementById('m-av').style.background=pal.bg;
+  document.getElementById('m-av').style.color=pal.fg;
+  document.getElementById('m-av').textContent=ini(p.name);
+  document.getElementById('m-name').textContent=p.name;
+  document.getElementById('m-job').textContent=p.title||'—';
+  document.getElementById('m-dept').textContent=p.dept||'Unassigned';
+  const em=document.getElementById('m-email');
+  em.textContent=p.email;
+  em.onclick=()=>navigator.clipboard.writeText(p.email).then(()=>showToast('Email copied'));
+  document.getElementById('modal').classList.add('open');
+}
+
+document.getElementById('modal-close').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('modal').onclick=function(e){if(e.target===this)this.classList.remove('open');};
+
+function render(){
+  const list=filtered();
+  const grouped={};
+  list.forEach(s=>{const d=s.dept||'Unassigned';if(!grouped[d])grouped[d]=[];grouped[d].push(s);});
+  const visibleDepts=Object.keys(grouped).sort();
+  document.getElementById('sc-total').textContent=list.length;
+  document.getElementById('sc-depts').textContent=visibleDepts.length;
+  document.getElementById('result-bar').innerHTML=list.length===STAFF.length?'':`<i class="ti ti-filter" style="font-size:13px" aria-hidden="true"></i> <b>${list.length}</b> result${list.length!==1?'s':''}`;
+  if(!list.length){document.getElementById('content').innerHTML='<div class="empty"><i class="ti ti-search" aria-hidden="true"></i>No matches found</div>';return;}
+  document.getElementById('content').innerHTML=visibleDepts.map(dept=>{
+    const people=grouped[dept];
+    const pal=deptPal[dept];
+    const isOpen=!collapsed[dept];
+    const cards=people.map(p=>`<div class="card" onclick="openModal(${JSON.stringify(p).replace(/"/g,'&quot;')})">
+      <div class="card-accent" style="background:${pal.dot}"></div>
+      <div class="card-top">
+        <div class="avatar" style="background:${pal.bg};color:${pal.fg}">${ini(p.name)}</div>
+        <div style="min-width:0"><div class="card-name">${p.name}</div></div>
+      </div>
+      <div class="card-title">${p.title||'<span style="font-style:italic">No title</span>'}</div>
+      <div class="card-footer">
+        <div class="card-email">${p.email}</div>
+        <button class="copy-btn" onclick="copyEmail(event,'${p.email}')" aria-label="Copy email"><i class="ti ti-copy"></i></button>
+      </div>
+    </div>`).join('');
+    return `<div class="dept-block">
+      <div class="dept-row" onclick="toggleDept('${dept.replace(/'/g,"\\'")}')">
+        <div class="dept-dot" style="background:${pal.dot}"></div>
+        <span class="dept-label">${dept}</span>
+        <span class="dept-badge" style="background:${pal.bg};color:${pal.fg}">${people.length}</span>
+        <i class="ti ti-chevron-down dept-toggle${isOpen?'':' closed'}" aria-hidden="true"></i>
+      </div>
+      ${isOpen?`<div class="grid">${cards}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function toggleDept(dept){collapsed[dept]=!collapsed[dept];render();}
+
+const pillsEl=document.getElementById('pills');
+const allPill=document.createElement('span');
+allPill.className='pill active';
+allPill.style.background='#185FA5';
+allPill.textContent='All teams';
+allPill.onclick=()=>{
+  activeDept='all';
+  document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('active');p.style.background='';p.style.color='';p.style.borderColor='';});
+  allPill.classList.add('active');allPill.style.background='#185FA5';
+  render();
+};
+pillsEl.appendChild(allPill);
+
+allDepts.forEach(d=>{
+  const pal=deptPal[d];
+  const pill=document.createElement('span');
+  pill.className='pill';
+  pill.textContent=d;
+  pill.onclick=()=>{
+    activeDept=d;
+    document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('active');p.style.background='';p.style.color='';p.style.borderColor='';});
+    pill.classList.add('active');
+    pill.style.background=pal.dot;pill.style.color='#fff';pill.style.borderColor='transparent';
+    render();
+  };
+  pillsEl.appendChild(pill);
+});
+
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('sort-sel').addEventListener('change',render);
+render();
+</script>
