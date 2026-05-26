@@ -5,253 +5,368 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zero Markets Staff Directory</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f7f3ee;color:#2a2118;padding:24px}
-  h1{font-size:20px;font-weight:600;margin-bottom:4px;color:#2a2118}
-  .subtitle{font-size:13px;color:#8a7d70;margin-bottom:20px}
-  #toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
-  #toolbar input,#toolbar select{border:1px solid #ddd0c4;border-radius:8px;padding:8px 12px;font-size:13px;background:#fff9f5;outline:none;color:#2a2118}
-  #toolbar input{flex:1;min-width:180px}
-  #toolbar input:focus,#toolbar select:focus{border-color:#b89e8a}
-  #stats{font-size:12px;color:#8a7d70;white-space:nowrap}
-  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
-  .card{background:#fffcf9;border:1px solid #e8ddd4;border-radius:12px;padding:14px;cursor:pointer;transition:border-color 0.15s,box-shadow 0.15s}
-  .card:hover{border-color:#b89e8a;box-shadow:0 2px 10px rgba(120,90,60,0.08)}
-  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-bottom:10px}
-  .card-name{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:3px;color:#2a2118}
-  .card-title{font-size:11px;color:#8a7d70;margin-bottom:8px;line-height:1.3;min-height:14px}
-  .badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  #empty{display:none;text-align:center;padding:3rem;color:#8a7d70;font-size:14px}
-  #modal-bg{display:none;position:fixed;inset:0;background:rgba(42,33,24,0.4);z-index:100;align-items:center;justify-content:center}
-  #modal-bg.open{display:flex}
-  #modal{background:#fffcf9;border-radius:16px;border:1px solid #e8ddd4;padding:24px;width:360px;max-width:92vw;position:relative;box-shadow:0 8px 32px rgba(120,90,60,0.12)}
-  #modal-close{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;font-size:20px;color:#8a7d70;line-height:1}
-  #modal-close:hover{color:#2a2118}
-  .m-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;margin-bottom:12px}
-  .m-name{font-size:17px;font-weight:600;margin-bottom:3px;color:#2a2118}
-  .m-title{font-size:13px;color:#8a7d70;margin-bottom:16px}
-  .m-row{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-top:1px solid #ede5dc;font-size:13px}
-  .m-label{color:#8a7d70;min-width:60px;flex-shrink:0;font-size:12px;padding-top:1px}
-  .m-val{color:#2a2118;word-break:break-all;line-height:1.4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#faf7f2;color:#1a1a1a;min-height:100vh}
+
+.page{max-width:1400px;margin:0 auto;padding:40px 32px}
+
+/* Header */
+.header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.header h1{font-size:22px;font-weight:700;color:#1a1a1a}
+.header-count{text-align:right}
+.header-count .big{font-size:52px;font-weight:700;color:#1a1a1a;line-height:1}
+.header-count .label{font-size:12px;color:#999;text-align:right}
+.org-line{font-size:13px;color:#666;margin-bottom:24px;display:flex;align-items:center;gap:6px}
+.org-dot{width:8px;height:8px;border-radius:50%;background:#2563eb;display:inline-block}
+
+/* Search */
+.search-wrap{position:relative;margin-bottom:20px}
+.search-wrap input{width:100%;border:1px solid #e5e0d8;border-radius:8px;padding:10px 40px 10px 14px;font-size:14px;background:#fff;outline:none;color:#1a1a1a}
+.search-wrap input:focus{border-color:#aaa}
+.search-wrap input::placeholder{color:#aaa}
+.search-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#bbb;font-size:16px}
+
+/* Filter tags */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:36px}
+.tag{border:none;border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background 0.12s,color 0.12s;white-space:nowrap}
+.tag .cnt{font-size:11px;padding:1px 5px;border-radius:99px}
+.tag.all{background:#1a1a1a;color:#fff}
+.tag.all .cnt{background:rgba(255,255,255,0.2);color:#fff}
+.tag.dept{background:#eee8df;color:#5a4e42}
+.tag.dept .cnt{background:rgba(90,78,66,0.12);color:#5a4e42}
+.tag.dept:hover,.tag.dept.active{background:#5a4e42;color:#fff}
+.tag.dept.active .cnt{background:rgba(255,255,255,0.2);color:#fff}
+
+/* Sections */
+.section{margin-bottom:40px}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.section-title{font-size:14px;font-weight:600}
+.section-cnt{font-size:12px;padding:2px 8px;border-radius:99px;background:#eee8df;color:#5a4e42}
+
+/* Cards grid */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0}
+
+/* Card */
+.card{padding:16px 14px 14px;border-top:2px solid transparent;background:transparent;cursor:pointer;transition:background 0.12s}
+.card:hover{background:#fff;border-radius:0}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-bottom:12px}
+.card-name{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:4px;color:#1a1a1a}
+.card-title{font-size:11px;color:#888;margin-bottom:8px;line-height:1.4;min-height:28px}
+.card-email{font-size:11px;color:#999;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+
+/* Modal */
+#modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;align-items:center;justify-content:center}
+#modal-bg.open{display:flex}
+#modal{background:#faf7f2;border-radius:16px;border:1px solid #e5e0d8;padding:28px;width:380px;max-width:92vw;position:relative;box-shadow:0 12px 40px rgba(0,0,0,0.12)}
+#modal-close{position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;font-size:22px;color:#999;line-height:1;padding:0 4px}
+#modal-close:hover{color:#333}
+.m-avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;margin-bottom:14px}
+.m-name{font-size:18px;font-weight:700;margin-bottom:4px;color:#1a1a1a}
+.m-title{font-size:13px;color:#777;margin-bottom:20px}
+.m-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #ece7de;font-size:13px}
+.m-label{color:#aaa;min-width:56px;flex-shrink:0;font-size:11px;padding-top:2px;text-transform:uppercase;letter-spacing:0.04em}
+.m-val{color:#1a1a1a;word-break:break-all;line-height:1.5}
+
+/* Empty */
+#empty{display:none;text-align:center;padding:4rem;color:#aaa;font-size:14px}
 </style>
 </head>
 <body>
-<h1>Zero Markets 员工目录</h1>
-<p class="subtitle">共 110 人 · 点击卡片查看详情</p>
+<div class="page">
 
-<div id="toolbar">
-  <input type="text" id="s" placeholder="搜索姓名、职位、邮箱..." />
-  <select id="dept"><option value="">全部部门</option></select>
-  <span id="stats"></span>
+<div class="header">
+  <h1>Zero Markets staff directory</h1>
+  <div class="header-count">
+    <div class="big" id="total-count">110</div>
+    <div class="label">staff</div>
+  </div>
 </div>
-<div id="grid"></div>
-<p id="empty">没有匹配结果</p>
+<div class="org-line"><span class="org-dot"></span> Zero Markets — <span id="shown-count">110</span> people</div>
 
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Search name, title or email…" />
+  <span class="search-icon">⌕</span>
+</div>
+
+<div class="tags" id="tags"></div>
+
+<div id="sections"></div>
+<p id="empty">No results found</p>
+</div>
+
+<!-- Modal -->
 <div id="modal-bg">
 <div id="modal">
-  <button id="modal-close" aria-label="关闭">×</button>
+  <button id="modal-close">×</button>
   <div class="m-avatar" id="m-av"></div>
   <p class="m-name" id="m-name"></p>
   <p class="m-title" id="m-title"></p>
-  <div class="m-row"><span class="m-label">邮箱</span><span class="m-val" id="m-email"></span></div>
-  <div class="m-row"><span class="m-label">部门</span><span class="m-val" id="m-dept"></span></div>
+  <div class="m-row"><span class="m-label">Email</span><span class="m-val" id="m-email"></span></div>
+  <div class="m-row"><span class="m-label">Dept</span><span class="m-val" id="m-dept"></span></div>
   <div class="m-row"><span class="m-label">License</span><span class="m-val" id="m-lic"></span></div>
 </div>
 </div>
 
 <script>
 const data=[
-{n:"ZERO Markets Education",e:"education@zeromarkets.com",t:"",d:"",l:"Exchange Online (Plan 1)"},
-{n:"Finance Archive",e:"notification-archive@zeromarkets.com",t:"",d:"",l:"Exchange Online (Plan 2)"},
-{n:"No Reply",e:"noreply@zeromarkets.com",t:"",d:"Brazil Team",l:"Exchange Online (Plan 2)"},
-{n:"Adrian Yap",e:"adrian.y@zeromarkets.com",t:"",d:"Brazil Team",l:"Microsoft 365 Business Basic"},
-{n:"André Dias",e:"andre.d@zeromarketsbrasil.com.br",t:"Compliance Officer (Brazil)",d:"Brazil Team",l:"Microsoft 365 Business Basic"},
-{n:"Bruno Carvalho da Silva",e:"c.bruno@zeromarkets.com",t:"Video Editor",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Chako Zhu",e:"zhaoyang.z@zeromarkets.com",t:"",d:"IT team",l:"Microsoft 365 Business Basic"},
-{n:"Enrique Andrés Charry Clavijo",e:"c.enrique@zeromarkets.com",t:"Account Manager (Customer Success)",d:"Sales (LATAM)",l:"Microsoft 365 Business Basic"},
-{n:"Evandro Martins Arruda da Silva",e:"m.evandro@zeromarkets.com",t:"Support Agent",d:"BR Support Team",l:"Microsoft 365 Business Basic"},
-{n:"Felipe Campos",e:"c.felipe@zeromarkets.com",t:"Video Editor",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Felipe Henriques dos Santos",e:"felipe.s@zeromarkets.com",t:"Graphic Designer",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Felipe Zaia",e:"z.felipe@zeromarkets.com",t:"Head of Growth & Strategy",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Gina Wang",e:"gina.w@zeromarkets.com",t:"",d:"Product Team",l:"Microsoft 365 Business Basic"},
-{n:"Ithamar Filho",e:"ithamar.f@zeromarkets.com",t:"UX/UI Designer",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Marcos Praça",e:"marcos.p@zeromarketsbrasil.com.br",t:"Senior Analyst",d:"Brazil Team",l:"Microsoft 365 Business Basic"},
-{n:"Mariana Olek",e:"p.mariana@zeromarkets.com",t:"Marketing Assistant",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Patrick Pei",e:"patrick.p@zeromarkets.com",t:"",d:"VN Team",l:"Microsoft 365 Business Basic"},
-{n:"Pedro Abduny",e:"a.pedro@zeromarkets.com",t:"Senior UI/UX Designer",d:"Marketing",l:"Microsoft 365 Business Basic"},
-{n:"Peijing Jia",e:"peijingjia@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Basic"},
-{n:"Project X",e:"projectx@zeromarkets.com.au",t:"",d:"",l:"Microsoft 365 Business Basic"},
-{n:"Rick Williams",e:"rick.w@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Basic"},
-{n:"Robin Liu",e:"robin.l@zeromarkets.com",t:"Director of Zero Markets (Singapore)",d:"SG team",l:"Microsoft 365 Business Basic"},
-{n:"Robson Thiago Guedes Da Silva",e:"robson@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Basic"},
-{n:"Rodrigo de Mello",e:"m.rodrigo@zeromarkets.com",t:"Account Manager (Customer Success)",d:"BR Sales Team",l:"Microsoft 365 Business Basic"},
-{n:"Seungwoo Hong (Pippin)",e:"seungwoo.h@zeromarkets.com",t:"Video Content Creator",d:"KR marketing team",l:"Microsoft 365 Business Basic"},
-{n:"Viky Gavrielidou",e:"g.viky@zeromarkets.com",t:"",d:"EU compliance team",l:"Microsoft 365 Business Basic"},
-{n:"Vitória Arantes",e:"vitoria.a@zeromarkets.com",t:"Support Agent",d:"BR Onboarding Team",l:"Microsoft 365 Business Basic"},
-{n:"ZERO IT Developer",e:"dev.se@zeromarkets.com",t:"",d:"IT Team",l:"Microsoft 365 Business Basic"},
-{n:"Felipe Delgado",e:"d.felipe@zeromarkets.com",t:"Account Manager",d:"Brazil Sales Team",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Guilherme Rossi",e:"guilherme@zeromarkets.com",t:"Operations Manager (Brazil)",d:"Support and Sales Teams",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Luiz Alegria",e:"luizeduardo@zeromarkets.com",t:"Support Agent",d:"Support Team",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Otávio Araújo",e:"otavio.a@zeromarketsbrasil.com.br",t:"Senior Securities Advisor",d:"Brazil Team",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Frank Wang",e:"frank.w@zeromarkets.com",t:"Chief Technology Officer (CTO)",d:"IT team",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Allysson Barros",e:"allysson.b@zeromarkets.com",t:"Performance Media Strategist",d:"Marketing Team",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Michael Yang",e:"michael.y@zeromarkets.com",t:"Head of Information Technology",d:"IT team",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Zero Finance Team China",e:"finance-cn@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"ZERO Operation Team China",e:"op-china@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Basic + Power Automate"},
-{n:"Adriano Cesar Rocco Pardi",e:"r.adriano@zeromarkets.com",t:"Sales & Partnership Manager (Brazil)",d:"BR Sales Team",l:"Microsoft 365 Business Standard"},
-{n:"Amanda Chen",e:"amanda.c@zeromarkets.com",t:"Budget Controller",d:"Budget Team",l:"Microsoft 365 Business Standard"},
-{n:"Aria Wang",e:"aria.w@zeromarkets.com",t:"Junior Financial Operation Officer",d:"Finance",l:"Microsoft 365 Business Standard"},
-{n:"Chris Fan",e:"chris.f@zeromarkets.com",t:"Compliance Manager",d:"Compliance Team",l:"Microsoft 365 Business Standard"},
-{n:"Coco Yang",e:"coco.y@zeromarkets.com",t:"",d:"Product Team",l:"Microsoft 365 Business Standard"},
-{n:"Davi Almeida",e:"davi.a@zeromarkets.com",t:"Video Editor",d:"Marketing Team",l:"Microsoft 365 Business Standard"},
-{n:"Divi Wang",e:"divi.w@zeromarkets.com",t:"Finance Operations Officer",d:"Finance Team",l:"Microsoft 365 Business Standard"},
-{n:"Dongmei Mao (Maggie)",e:"maggie.m@zeromarkets.com",t:"HRBP",d:"HR Team",l:"Microsoft 365 Business Standard"},
-{n:"Everaldo Shirley Martinelli Júnior",e:"s.everaldo@zeromarkets.com",t:"Client Onboarding Assistant",d:"Support (BRAZIL)",l:"Microsoft 365 Business Standard"},
-{n:"Gabriel Santos Lima",e:"l.gabriel@zeromarkets.com",t:"Support Agent",d:"Support (BRAZIL)",l:"Microsoft 365 Business Standard"},
-{n:"Gabriel Soares de Olinda Aprobato",e:"s.gabriel@zeromarkets.com",t:"Client Onboarding Assistant",d:"Onboarding Team",l:"Microsoft 365 Business Standard"},
-{n:"Hoyeon Kang (Sarah)",e:"hoyeon.k@zeromarkets.com",t:"Content Creator",d:"Marketing team (Korean Market)",l:"Microsoft 365 Business Standard"},
-{n:"Hyunjee Lee (Maxine)",e:"hyunjee.l@zeromarkets.com",t:"KR Team",d:"Marketing team (Korean Market)",l:"Microsoft 365 Business Standard"},
-{n:"Iris Wu",e:"iris.w@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team",l:"Microsoft 365 Business Standard"},
-{n:"Jade Nguyen",e:"jade.n@zeromarkets.com",t:"",d:"VN Marketing team",l:"Microsoft 365 Business Standard"},
-{n:"João Pedro Pascuti",e:"p.joao@zeromarkets.com",t:"Video Editor",d:"Marketing Team",l:"Microsoft 365 Business Standard"},
-{n:"Jonathan Xiao",e:"jonathan.x@zeromarkets.com",t:"Business Development Manager",d:"",l:"Microsoft 365 Business Standard"},
-{n:"Julio Cesar Correia Silva",e:"c.julio@zeromarkets.com",t:"Client Onboarding Assistant",d:"Onboarding Team",l:"Microsoft 365 Business Standard"},
-{n:"Kris Liu",e:"kris.l@zeromarkets.com",t:"Risk & Dealing Officer",d:"Risk Team",l:"Microsoft 365 Business Standard"},
-{n:"Leandro Maia Vitoriano de Sousa",e:"m.leandro@zeromarkets.com",t:"Support Agent",d:"Support (BRAZIL)",l:"Microsoft 365 Business Standard"},
-{n:"Leonardo Marinoni Righetto",e:"leonardo.r@zeromarkets.com",t:"Account Manager (Customer Success)",d:"LATAM Sales Team",l:"Microsoft 365 Business Standard"},
-{n:"Leticia Magalhães",e:"m.leticia@zeromarkets.com",t:"Marketing Coordinator",d:"BR Team",l:"Microsoft 365 Business Standard"},
-{n:"Lorena Elorza Requelme",e:"lorena.e@zeromarkets.com",t:"Marketing Assistant (LATAM)",d:"Marketing Team",l:"Microsoft 365 Business Standard"},
-{n:"Mark Fan",e:"mark.f@zeromarkets.co.nz",t:"Head of Compliance",d:"Compliance",l:"Microsoft 365 Business Standard"},
-{n:"Matheus Silva",e:"s.matheus@zeromarkets.com",t:"Support Manager (Brazil)",d:"BR Support Team",l:"Microsoft 365 Business Standard"},
-{n:"Nichole Tan",e:"nichole.t@zeromarkets.com",t:"Compliance Specialist",d:"Compliance/Risk Team",l:"Microsoft 365 Business Standard"},
-{n:"Peter Hu",e:"peter.h@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Standard"},
-{n:"Rogan Wong",e:"rogan.w@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Standard"},
-{n:"Santiago Pérez Eyzaguirre",e:"santiago.p@zeromarkets.com",t:"Account Manager (Customer Success)",d:"Sales (LATAM)",l:"Microsoft 365 Business Standard"},
-{n:"Stephanie Endres Galan Marin",e:"stephanie@zeromarketsbrasil.com.br",t:"Regional Marketing Manager",d:"ZERO Markets Brasil",l:"Microsoft 365 Business Standard"},
-{n:"Vinícius Francalassi",e:"vinicius.f@zeromarkets.com",t:"Support Agent",d:"Onboarding Team",l:"Microsoft 365 Business Standard"},
-{n:"Wagner Pereira de Souza",e:"p.wagner@zeromarkets.com",t:"Junior Graphic & Motion Designer",d:"Marketing Team",l:"Microsoft 365 Business Standard"},
-{n:"Yao Ma",e:"yao.m@zeromarkets.com",t:"Research & Development",d:"",l:"Microsoft 365 Business Standard"},
-{n:"Yasmine Sun",e:"yasmine.s@zeromarkets.com",t:"Finance Operations Officer",d:"Finance Team",l:"Microsoft 365 Business Standard"},
-{n:"Ajay Mohan",e:"ajay.m@zeromarkets.com",t:"Senior IT Officer",d:"IT team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Carlos Niño",e:"carlos.n@zeromarkets.com",t:"Operations Manager (LATAM)",d:"",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Daniel Yang",e:"daniel.y@zeromarkets.co.nz",t:"Junior Business Developer",d:"",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Dennis Chen",e:"dennis.c@zeromarkets.com",t:"",d:"",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Frank Zeng",e:"frank.z@zeromarkets.com",t:"",d:"IT team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Henry Heng",e:"henry.h@zeromarkets.com",t:"Senior Operation Officer",d:"Operation Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Keyu Bai (Freya)",e:"keyu.b@zeromarkets.com",t:"Product Designer",d:"Product Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Mia Wang",e:"mia.w@zeromarkets.com",t:"Human Resource Officer",d:"HR Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Muhammad Umer",e:"u.muhammad@zeromarkets.com",t:"Risk Manager",d:"Risk Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Tina Zeng",e:"tina.z@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Vinicius Torres",e:"vinicius.t@zeromarkets.com",t:"Marketing Coordinator",d:"Marketing Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Yaqi Zhang",e:"yaqi.z@zeromarkets.com",t:"Business Development Manager",d:"",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Yolanda Liu",e:"yolanda.l@zeromarkets.co.nz",t:"AML/CFT Officer",d:"Compliance Team",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Yuxin Zhang",e:"yuxin.z@zeromarkets.com",t:"Project Manager",d:"",l:"Microsoft 365 Business Standard + Power Automate"},
-{n:"Ivy Sun",e:"rui.s@zeromarkets.com",t:"Operation Officer",d:"Finance Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Maggie Qian",e:"maggie.q@zeromarkets.com",t:"Operation Officer",d:"Finance Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Daniel Ribeiro",e:"r.daniel@zeromarkets.com",t:"Support Agent",d:"BR Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Winnie Dong",e:"winnie.d@zeromarkets.com",t:"Head of Finance",d:"Finance Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Yufan Wei",e:"yufan.w@zeromarkets.com",t:"Head of Operations",d:"Operation Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"ZERO Korean Support",e:"kr.support@zeromarkets.com",t:"",d:"KR Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Paddy Zhang",e:"paddy.z@zeromarkets.com",t:"Managing Director",d:"Director",l:"Microsoft 365 Business Standard + Fabric + Exchange P2"},
-{n:"Victor Adriel",e:"a.victor@zeromarkets.com",t:"Account Manager (Customer Success)",d:"BR Sales Team",l:"Microsoft 365 Business Standard + Fabric + Power Apps"},
-{n:"DFS Paddy Zhang",e:"paddy.z@dynamicfintechsolutions.com",t:"",d:"Director",l:"Power Apps + Fabric + Power Automate"},
-{n:"Amelia Wang",e:"amelia.w@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team",l:"Microsoft 365 Business Basic"},
-{n:"Loraine Luo",e:"loraine.l@zeromarkets.com",t:"",d:"Marketing Team",l:"Microsoft 365 Business Basic"},
-{n:"Alex Jin",e:"j.alex@zeromarkets.com",t:"Business Developer",d:"KR Team",l:"Microsoft 365 Business Standard"},
-{n:"Edson Portilho",e:"p.edson@zeromarkets.com",t:"Head of Marketing",d:"BR Team",l:"Microsoft 365 Business Standard"},
-{n:"Fabio Checchi",e:"c.fabio@zeromarkets.com",t:"Head of Business Development (LATAM)",d:"BR Team",l:"Microsoft 365 Business Standard"},
-{n:"Froggen Wang",e:"Jinyuan.w@zeromarkets.com",t:"Product Manager",d:"Product Team",l:"Microsoft 365 Business Standard"},
-{n:"Gustavo Rezende",e:"gustavo@zeromarkets.com",t:"Sales & Partnership Manager (LATAM)",d:"BR Team",l:"Microsoft 365 Business Standard"},
-{n:"Ja Hyeon Do",e:"d.ja@zeromarkets.com",t:"Business Developer",d:"KR Team",l:"Microsoft 365 Business Standard"},
-{n:"Jolin Li",e:"jolin.l@zeromarkets.com",t:"Junior Project Coordinator",d:"",l:"Microsoft 365 Business Standard"},
-{n:"Rex Mak",e:"rex.m@zeromarkets.com",t:"Risk and Dealing Officer",d:"Risk Team",l:"Microsoft 365 Business Standard"},
-{n:"Tony Shin",e:"tony.s@zeromarkets.com",t:"Business Developer",d:"KR Team",l:"Microsoft 365 Business Standard"},
-{n:"Karson Chang",e:"Karson.c@zeromarkets.com",t:"Global Operation Manager",d:"Operation Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Nick Park",e:"nick.g@zeromarkets.com",t:"Head of Asia & General Manager",d:"KR Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Nikki Wang",e:"w.nikki@zeromarkets.com",t:"Data Research Manager",d:"Marketing Transformation Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Sunmi Joo",e:"j.sunmi@zeromarkets.com",t:"Business Development Manager",d:"KR Team",l:"Microsoft 365 Business Standard + Fabric"},
-{n:"Coyote Zhong",e:"z.coyote@zeromarkets.com",t:"Chief Operating Officer",d:"Risk & Data Research",l:"Microsoft 365 Business Standard + Fabric + Power Apps"},
+{n:"ZERO Markets Education",e:"education@zeromarkets.com",t:"",d:""},
+{n:"Finance Archive",e:"notification-archive@zeromarkets.com",t:"",d:""},
+{n:"No Reply",e:"noreply@zeromarkets.com",t:"",d:"Brazil Team"},
+{n:"Adrian Yap",e:"adrian.y@zeromarkets.com",t:"",d:"Brazil Team"},
+{n:"André Dias",e:"andre.d@zeromarketsbrasil.com.br",t:"Compliance Officer (Brazil)",d:"Brazil Team"},
+{n:"Bruno Carvalho da Silva",e:"c.bruno@zeromarkets.com",t:"Video Editor",d:"Marketing Team"},
+{n:"Chako Zhu",e:"zhaoyang.z@zeromarkets.com",t:"",d:"IT Team"},
+{n:"Enrique Andrés Charry Clavijo",e:"c.enrique@zeromarkets.com",t:"Account Manager (Customer Success)",d:"LATAM Sales Team"},
+{n:"Evandro Martins Arruda da Silva",e:"m.evandro@zeromarkets.com",t:"Support Agent",d:"Support Team"},
+{n:"Felipe Campos",e:"c.felipe@zeromarkets.com",t:"Video Editor",d:"Marketing Team"},
+{n:"Felipe Henriques dos Santos",e:"felipe.s@zeromarkets.com",t:"Graphic Designer",d:"Marketing Team"},
+{n:"Felipe Zaia",e:"z.felipe@zeromarkets.com",t:"Head of Growth & Strategy",d:"Marketing Team"},
+{n:"Gina Wang",e:"gina.w@zeromarkets.com",t:"",d:"Product Team"},
+{n:"Ithamar Filho",e:"ithamar.f@zeromarkets.com",t:"UX/UI Designer",d:"Marketing Team"},
+{n:"Marcos Praça",e:"marcos.p@zeromarketsbrasil.com.br",t:"Senior Analyst",d:"Brazil Team"},
+{n:"Mariana Olek",e:"p.mariana@zeromarkets.com",t:"Marketing Assistant",d:"Marketing Team"},
+{n:"Patrick Pei",e:"patrick.p@zeromarkets.com",t:"",d:"VN Team"},
+{n:"Pedro Abduny",e:"a.pedro@zeromarkets.com",t:"Senior UI/UX Designer",d:"Marketing Team"},
+{n:"Peijing Jia",e:"peijingjia@zeromarkets.com",t:"",d:"Unassigned"},
+{n:"Project X",e:"projectx@zeromarkets.com.au",t:"",d:"Unassigned"},
+{n:"Rick Williams",e:"rick.w@zeromarkets.com",t:"",d:"Unassigned"},
+{n:"Robin Liu",e:"robin.l@zeromarkets.com",t:"Director of Zero Markets (Singapore)",d:"SG Team"},
+{n:"Robson Thiago Guedes Da Silva",e:"robson@zeromarkets.com",t:"",d:"Unassigned"},
+{n:"Rodrigo de Mello",e:"m.rodrigo@zeromarkets.com",t:"Account Manager (Customer Success)",d:"BR Sales Team"},
+{n:"Seungwoo Hong (Pippin)",e:"seungwoo.h@zeromarkets.com",t:"Video Content Creator",d:"KR Team"},
+{n:"Viky Gavrielidou",e:"g.viky@zeromarkets.com",t:"",d:"Compliance Team"},
+{n:"Vitória Arantes",e:"vitoria.a@zeromarkets.com",t:"Support Agent",d:"Onboarding Team"},
+{n:"ZERO IT Developer",e:"dev.se@zeromarkets.com",t:"",d:"IT Team"},
+{n:"Felipe Delgado",e:"d.felipe@zeromarkets.com",t:"Account Manager",d:"BR Sales Team"},
+{n:"Guilherme Rossi",e:"guilherme@zeromarkets.com",t:"Operations Manager (Brazil)",d:"Support Team"},
+{n:"Luiz Alegria",e:"luizeduardo@zeromarkets.com",t:"Support Agent",d:"Support Team"},
+{n:"Otávio Araújo",e:"otavio.a@zeromarketsbrasil.com.br",t:"Senior Securities Advisor",d:"Brazil Team"},
+{n:"Frank Wang",e:"frank.w@zeromarkets.com",t:"Chief Technology Officer (CTO)",d:"IT Team"},
+{n:"Allysson Barros",e:"allysson.b@zeromarkets.com",t:"Performance Media Strategist",d:"Marketing Team"},
+{n:"Michael Yang",e:"michael.y@zeromarkets.com",t:"Head of Information Technology",d:"IT Team"},
+{n:"Zero Finance Team China",e:"finance-cn@zeromarkets.com",t:"",d:"Finance Team"},
+{n:"ZERO Operation Team China",e:"op-china@zeromarkets.com",t:"",d:"Operation Team"},
+{n:"Adriano Cesar Rocco Pardi",e:"r.adriano@zeromarkets.com",t:"Sales & Partnership Manager (Brazil)",d:"BR Sales Team"},
+{n:"Amanda Chen",e:"amanda.c@zeromarkets.com",t:"Budget Controller",d:"Finance Team"},
+{n:"Aria Wang",e:"aria.w@zeromarkets.com",t:"Junior Financial Operation Officer",d:"Finance Team"},
+{n:"Chris Fan",e:"chris.f@zeromarkets.com",t:"Compliance Manager",d:"Compliance Team"},
+{n:"Coco Yang",e:"coco.y@zeromarkets.com",t:"",d:"Product Team"},
+{n:"Davi Almeida",e:"davi.a@zeromarkets.com",t:"Video Editor",d:"Marketing Team"},
+{n:"Divi Wang",e:"divi.w@zeromarkets.com",t:"Finance Operations Officer",d:"Finance Team"},
+{n:"Dongmei Mao (Maggie)",e:"maggie.m@zeromarkets.com",t:"HRBP",d:"HR Team"},
+{n:"Everaldo Shirley Martinelli Júnior",e:"s.everaldo@zeromarkets.com",t:"Client Onboarding Assistant",d:"Onboarding Team"},
+{n:"Gabriel Santos Lima",e:"l.gabriel@zeromarkets.com",t:"Support Agent",d:"Support Team"},
+{n:"Gabriel Soares de Olinda Aprobato",e:"s.gabriel@zeromarkets.com",t:"Client Onboarding Assistant",d:"Onboarding Team"},
+{n:"Hoyeon Kang (Sarah)",e:"hoyeon.k@zeromarkets.com",t:"Content Creator",d:"KR Team"},
+{n:"Hyunjee Lee (Maxine)",e:"hyunjee.l@zeromarkets.com",t:"KR Team",d:"KR Team"},
+{n:"Iris Wu",e:"iris.w@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team"},
+{n:"Jade Nguyen",e:"jade.n@zeromarkets.com",t:"",d:"VN Team"},
+{n:"João Pedro Pascuti",e:"p.joao@zeromarkets.com",t:"Video Editor",d:"Marketing Team"},
+{n:"Jonathan Xiao",e:"jonathan.x@zeromarkets.com",t:"Business Development Manager",d:"Unassigned"},
+{n:"Julio Cesar Correia Silva",e:"c.julio@zeromarkets.com",t:"Client Onboarding Assistant",d:"Onboarding Team"},
+{n:"Kris Liu",e:"kris.l@zeromarkets.com",t:"Risk & Dealing Officer",d:"Risk Team"},
+{n:"Leandro Maia Vitoriano de Sousa",e:"m.leandro@zeromarkets.com",t:"Support Agent",d:"Support Team"},
+{n:"Leonardo Marinoni Righetto",e:"leonardo.r@zeromarkets.com",t:"Account Manager (Customer Success)",d:"LATAM Sales Team"},
+{n:"Leticia Magalhães",e:"m.leticia@zeromarkets.com",t:"Marketing Coordinator",d:"Brazil Team"},
+{n:"Lorena Elorza Requelme",e:"lorena.e@zeromarkets.com",t:"Marketing Assistant (LATAM)",d:"Marketing Team"},
+{n:"Mark Fan",e:"mark.f@zeromarkets.co.nz",t:"Head of Compliance",d:"Compliance Team"},
+{n:"Matheus Silva",e:"s.matheus@zeromarkets.com",t:"Support Manager (Brazil)",d:"Support Team"},
+{n:"Nichole Tan",e:"nichole.t@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team"},
+{n:"Peter Hu",e:"peter.h@zeromarkets.com",t:"",d:"Unassigned"},
+{n:"Rogan Wong",e:"rogan.w@zeromarkets.com",t:"",d:"Unassigned"},
+{n:"Santiago Pérez Eyzaguirre",e:"santiago.p@zeromarkets.com",t:"Account Manager (Customer Success)",d:"LATAM Sales Team"},
+{n:"Stephanie Endres Galan Marin",e:"stephanie@zeromarketsbrasil.com.br",t:"Regional Marketing Manager",d:"Brazil Team"},
+{n:"Vinícius Francalassi",e:"vinicius.f@zeromarkets.com",t:"Support Agent",d:"Onboarding Team"},
+{n:"Wagner Pereira de Souza",e:"p.wagner@zeromarkets.com",t:"Junior Graphic & Motion Designer",d:"Marketing Team"},
+{n:"Yao Ma",e:"yao.m@zeromarkets.com",t:"Research & Development",d:"Unassigned"},
+{n:"Yasmine Sun",e:"yasmine.s@zeromarkets.com",t:"Finance Operations Officer",d:"Finance Team"},
+{n:"Ajay Mohan",e:"ajay.m@zeromarkets.com",t:"Senior IT Officer",d:"IT Team"},
+{n:"Carlos Niño",e:"carlos.n@zeromarkets.com",t:"Operations Manager (LATAM)",d:"Unassigned"},
+{n:"Daniel Yang",e:"daniel.y@zeromarkets.co.nz",t:"Junior Business Developer",d:"Unassigned"},
+{n:"Dennis Chen",e:"dennis.c@zeromarkets.com",t:"",d:"Unassigned"},
+{n:"Frank Zeng",e:"frank.z@zeromarkets.com",t:"",d:"IT Team"},
+{n:"Henry Heng",e:"henry.h@zeromarkets.com",t:"Senior Operation Officer",d:"Operation Team"},
+{n:"Keyu Bai (Freya)",e:"keyu.b@zeromarkets.com",t:"Product Designer",d:"Product Team"},
+{n:"Mia Wang",e:"mia.w@zeromarkets.com",t:"Human Resource Officer",d:"HR Team"},
+{n:"Muhammad Umer",e:"u.muhammad@zeromarkets.com",t:"Risk Manager",d:"Risk Team"},
+{n:"Tina Zeng",e:"tina.z@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team"},
+{n:"Vinicius Torres",e:"vinicius.t@zeromarkets.com",t:"Marketing Coordinator",d:"Marketing Team"},
+{n:"Yaqi Zhang",e:"yaqi.z@zeromarkets.com",t:"Business Development Manager",d:"Unassigned"},
+{n:"Yolanda Liu",e:"yolanda.l@zeromarkets.co.nz",t:"AML/CFT Officer",d:"Compliance Team"},
+{n:"Yuxin Zhang",e:"yuxin.z@zeromarkets.com",t:"Project Manager",d:"Unassigned"},
+{n:"Ivy Sun",e:"rui.s@zeromarkets.com",t:"Operation Officer",d:"Finance Team"},
+{n:"Maggie Qian",e:"maggie.q@zeromarkets.com",t:"Operation Officer",d:"Finance Team"},
+{n:"Daniel Ribeiro",e:"r.daniel@zeromarkets.com",t:"Support Agent",d:"Brazil Team"},
+{n:"Winnie Dong",e:"winnie.d@zeromarkets.com",t:"Head of Finance",d:"Finance Team"},
+{n:"Yufan Wei",e:"yufan.w@zeromarkets.com",t:"Head of Operations",d:"Operation Team"},
+{n:"ZERO Korean Support",e:"kr.support@zeromarkets.com",t:"",d:"KR Team"},
+{n:"Paddy Zhang",e:"paddy.z@zeromarkets.com",t:"Managing Director",d:"Director"},
+{n:"Victor Adriel",e:"a.victor@zeromarkets.com",t:"Account Manager (Customer Success)",d:"BR Sales Team"},
+{n:"DFS Paddy Zhang",e:"paddy.z@dynamicfintechsolutions.com",t:"",d:"Director"},
+{n:"Amelia Wang",e:"amelia.w@zeromarkets.com",t:"Compliance Specialist",d:"Compliance Team"},
+{n:"Loraine Luo",e:"loraine.l@zeromarkets.com",t:"",d:"Marketing Team"},
+{n:"Alex Jin",e:"j.alex@zeromarkets.com",t:"Business Developer",d:"KR Team"},
+{n:"Edson Portilho",e:"p.edson@zeromarkets.com",t:"Head of Marketing",d:"Brazil Team"},
+{n:"Fabio Checchi",e:"c.fabio@zeromarkets.com",t:"Head of Business Development (LATAM)",d:"Brazil Team"},
+{n:"Froggen Wang",e:"Jinyuan.w@zeromarkets.com",t:"Product Manager",d:"Product Team"},
+{n:"Gustavo Rezende",e:"gustavo@zeromarkets.com",t:"Sales & Partnership Manager (LATAM)",d:"Brazil Team"},
+{n:"Ja Hyeon Do",e:"d.ja@zeromarkets.com",t:"Business Developer",d:"KR Team"},
+{n:"Jolin Li",e:"jolin.l@zeromarkets.com",t:"Junior Project Coordinator",d:"Unassigned"},
+{n:"Rex Mak",e:"rex.m@zeromarkets.com",t:"Risk and Dealing Officer",d:"Risk Team"},
+{n:"Tony Shin",e:"tony.s@zeromarkets.com",t:"Business Developer",d:"KR Team"},
+{n:"Karson Chang",e:"Karson.c@zeromarkets.com",t:"Global Operation Manager",d:"Operation Team"},
+{n:"Nick Park",e:"nick.g@zeromarkets.com",t:"Head of Asia & General Manager",d:"KR Team"},
+{n:"Nikki Wang",e:"w.nikki@zeromarkets.com",t:"Data Research Manager",d:"Marketing Team"},
+{n:"Sunmi Joo",e:"j.sunmi@zeromarkets.com",t:"Business Development Manager",d:"KR Team"},
+{n:"Coyote Zhong",e:"z.coyote@zeromarkets.com",t:"Chief Operating Officer",d:"Operation Team"},
 ];
 
-const palette={
-  "Marketing Team":["#E1F5EE","#0F6E56","#5DCAA5"],
-  "Marketing":["#E1F5EE","#0F6E56","#5DCAA5"],
-  "Marketing team (Korean Market)":["#E1F5EE","#0F6E56","#5DCAA5"],
-  "Marketing Transformation Team":["#E1F5EE","#0F6E56","#5DCAA5"],
-  "IT team":["#E6F1FB","#185FA5","#85B7EB"],
-  "IT Team":["#E6F1FB","#185FA5","#85B7EB"],
-  "Compliance Team":["#FAEEDA","#854F0B","#EF9F27"],
-  "Compliance/Risk Team":["#FAEEDA","#854F0B","#EF9F27"],
-  "Compliance":["#FAEEDA","#854F0B","#EF9F27"],
-  "EU compliance team":["#FAEEDA","#854F0B","#EF9F27"],
-  "Finance Team":["#EAF3DE","#3B6D11","#97C459"],
-  "Finance":["#EAF3DE","#3B6D11","#97C459"],
-  "Budget Team":["#EAF3DE","#3B6D11","#97C459"],
-  "HR Team":["#FBEAF0","#993556","#ED93B1"],
-  "Product Team":["#EEEDFE","#534AB7","#AFA9EC"],
-  "Risk Team":["#FAECE7","#993C1D","#F0997B"],
-  "Risk & Data Research":["#FAECE7","#993C1D","#F0997B"],
-  "Operation Team":["#E6F1FB","#0C447C","#378ADD"],
-  "KR Team":["#FAC775","#63380600","#BA7517"],
-  "KR marketing team":["#FAC775","#412402","#BA7517"],
-  "BR Sales Team":["#E1F5EE","#085041","#1D9E75"],
-  "Brazil Team":["#E1F5EE","#085041","#1D9E75"],
-  "Brazil Sales Team":["#E1F5EE","#085041","#1D9E75"],
-  "BR Team":["#E1F5EE","#085041","#1D9E75"],
-  "LATAM Sales Team":["#E1F5EE","#085041","#1D9E75"],
-  "Sales (LATAM)":["#E1F5EE","#085041","#1D9E75"],
-  "ZERO Markets Brasil":["#E1F5EE","#085041","#1D9E75"],
-  "Director":["#F1EFE8","#2C2C2A","#888780"],
+// Dept color mapping — top border color + avatar bg/text
+const deptStyle={
+  "BR Sales Team":    {border:"#2563eb", bg:"#dbeafe", text:"#1e40af"},
+  "Brazil Team":      {border:"#0891b2", bg:"#cffafe", text:"#164e63"},
+  "Compliance Team":  {border:"#d97706", bg:"#fef3c7", text:"#92400e"},
+  "Director":         {border:"#6b7280", bg:"#f3f4f6", text:"#374151"},
+  "Finance Team":     {border:"#059669", bg:"#d1fae5", text:"#065f46"},
+  "HR Team":          {border:"#db2777", bg:"#fce7f3", text:"#831843"},
+  "IT Team":          {border:"#7c3aed", bg:"#ede9fe", text:"#4c1d95"},
+  "KR Team":          {border:"#ea580c", bg:"#ffedd5", text:"#7c2d12"},
+  "LATAM Sales Team": {border:"#16a34a", bg:"#dcfce7", text:"#14532d"},
+  "Marketing Team":   {border:"#2563eb", bg:"#eff6ff", text:"#1d4ed8"},
+  "Onboarding Team":  {border:"#0891b2", bg:"#e0f2fe", text:"#0c4a6e"},
+  "Operation Team":   {border:"#4f46e5", bg:"#e0e7ff", text:"#312e81"},
+  "Product Team":     {border:"#9333ea", bg:"#f3e8ff", text:"#581c87"},
+  "Risk Team":        {border:"#dc2626", bg:"#fee2e2", text:"#7f1d1d"},
+  "SG Team":          {border:"#0284c7", bg:"#e0f2fe", text:"#0c4a6e"},
+  "Support Team":     {border:"#65a30d", bg:"#ecfccb", text:"#365314"},
+  "VN Team":          {border:"#d97706", bg:"#fef9c3", text:"#713f12"},
+  "Unassigned":       {border:"#d1c9bf", bg:"#f0ebe4", text:"#78716c"},
 };
-const fallback=["#F1EFE8","#444441","#B4B2A9"];
+const fallbackStyle={border:"#c9bfb4",bg:"#f0ebe4",text:"#6b5e52"};
 
-function clr(d){return palette[d]||fallback;}
+function sty(d){return deptStyle[d]||fallbackStyle;}
 function ini(n){const w=n.trim().split(/\s+/);return w.length>=2?(w[0][0]+w[1][0]).toUpperCase():n.slice(0,2).toUpperCase();}
 
-const depts=[...new Set(data.map(p=>p.d).filter(Boolean))].sort();
-const sel=document.getElementById('dept');
-depts.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;sel.appendChild(o);});
+// Build dept groups
+function groupBy(list){
+  const map={};
+  list.forEach(p=>{
+    const k=p.d||"Unassigned";
+    if(!map[k])map[k]=[];
+    map[k].push(p);
+  });
+  return map;
+}
+
+let activeTag="All";
 
 function filtered(){
-  const q=document.getElementById('s').value.toLowerCase();
-  const dep=document.getElementById('dept').value;
-  return data.filter(p=>(!q||(p.n+p.t+p.e+p.d).toLowerCase().includes(q))&&(!dep||p.d===dep));
+  const q=document.getElementById("search").value.toLowerCase();
+  return data.filter(p=>{
+    const matchQ=!q||(p.n+p.t+p.e+p.d).toLowerCase().includes(q);
+    const matchD=activeTag==="All"||(p.d||"Unassigned")===activeTag;
+    return matchQ&&matchD;
+  });
+}
+
+function buildTags(){
+  const allDepts=[...new Set(data.map(p=>p.d||"Unassigned"))].sort();
+  const wrap=document.getElementById("tags");
+  wrap.innerHTML="";
+  // All tag
+  const all=document.createElement("button");
+  all.className="tag all";
+  all.innerHTML=`All <span class="cnt">${data.length}</span>`;
+  all.onclick=()=>{activeTag="All";updateAll();};
+  wrap.appendChild(all);
+  // Dept tags
+  allDepts.forEach(d=>{
+    const cnt=data.filter(p=>(p.d||"Unassigned")===d).length;
+    const btn=document.createElement("button");
+    btn.className="tag dept";
+    btn.dataset.dept=d;
+    btn.innerHTML=`${d} <span class="cnt">${cnt}</span>`;
+    btn.onclick=()=>{activeTag=d;updateAll();};
+    wrap.appendChild(btn);
+  });
 }
 
 function render(){
   const list=filtered();
-  const grid=document.getElementById('grid');
-  const empty=document.getElementById('empty');
-  document.getElementById('stats').textContent=list.length+' / '+data.length+' 人';
-  grid.innerHTML='';
-  empty.style.display=list.length?'none':'block';
-  list.forEach(p=>{
-    const c=clr(p.d);
-    const card=document.createElement('div');
-    card.className='card';
-    card.innerHTML=`<div class="avatar" style="background:${c[0]};color:${c[1]}">${ini(p.n)}</div><p class="card-name">${p.n}</p><p class="card-title">${p.t||'—'}</p><span class="badge" style="background:${c[0]};color:${c[1]};border:1px solid ${c[2]}">${p.d||'未分配'}</span>`;
-    card.onclick=()=>open(p);
-    grid.appendChild(card);
+  const sections=document.getElementById("sections");
+  const empty=document.getElementById("empty");
+  document.getElementById("shown-count").textContent=list.length;
+
+  // Update tag active states
+  document.querySelectorAll(".tag.dept").forEach(b=>{
+    b.classList.toggle("active",b.dataset.dept===activeTag);
+  });
+  document.querySelector(".tag.all").className="tag "+(activeTag==="All"?"all":"dept");
+  if(activeTag==="All"){
+    document.querySelector(".tag.all").style.cssText="";
+  } else {
+    document.querySelector(".tag.all").style.cssText="background:#eee8df;color:#5a4e42";
+  }
+
+  sections.innerHTML="";
+  empty.style.display="none";
+
+  if(!list.length){empty.style.display="block";return;}
+
+  const grouped=groupBy(list);
+  const deptOrder=Object.keys(grouped).sort();
+
+  deptOrder.forEach(dept=>{
+    const people=grouped[dept];
+    const s=sty(dept);
+    const sec=document.createElement("div");
+    sec.className="section";
+
+    const hdr=document.createElement("div");
+    hdr.className="section-header";
+    hdr.innerHTML=`<span class="section-title" style="color:${s.border}">${dept}</span><span class="section-cnt">${people.length}</span>`;
+    sec.appendChild(hdr);
+
+    const grid=document.createElement("div");
+    grid.className="cards";
+
+    people.forEach(p=>{
+      const card=document.createElement("div");
+      card.className="card";
+      card.style.borderTopColor=s.border;
+      card.innerHTML=`
+        <div class="avatar" style="background:${s.bg};color:${s.text}">${ini(p.n)}</div>
+        <p class="card-name">${p.n}</p>
+        <p class="card-title">${p.t||'—'}</p>
+        <p class="card-email">${p.e}</p>`;
+      card.onclick=()=>openModal(p,s);
+      grid.appendChild(card);
+    });
+
+    sec.appendChild(grid);
+    sections.appendChild(sec);
   });
 }
 
-function open(p){
-  const c=clr(p.d);
-  const av=document.getElementById('m-av');
+function updateAll(){render();}
+
+function openModal(p,s){
+  const av=document.getElementById("m-av");
   av.textContent=ini(p.n);
-  av.style.cssText=`width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;margin-bottom:12px;background:${c[0]};color:${c[1]}`;
-  document.getElementById('m-name').textContent=p.n;
-  document.getElementById('m-title').textContent=p.t||'（无职位信息）';
-  document.getElementById('m-email').textContent=p.e;
-  document.getElementById('m-dept').textContent=p.d||'未分配';
-  document.getElementById('m-lic').textContent=p.l;
-  document.getElementById('modal-bg').classList.add('open');
+  av.style.cssText=`width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;margin-bottom:14px;background:${s.bg};color:${s.text}`;
+  document.getElementById("m-name").textContent=p.n;
+  document.getElementById("m-title").textContent=p.t||"—";
+  document.getElementById("m-email").textContent=p.e;
+  document.getElementById("m-dept").textContent=p.d||"Unassigned";
+  document.getElementById("m-lic").textContent=p.l||"—";
+  document.getElementById("modal-bg").classList.add("open");
 }
 
-document.getElementById('modal-close').onclick=()=>document.getElementById('modal-bg').classList.remove('open');
-document.getElementById('modal-bg').onclick=e=>{if(e.target===document.getElementById('modal-bg'))document.getElementById('modal-bg').classList.remove('open');};
-document.getElementById('s').addEventListener('input',render);
-document.getElementById('dept').addEventListener('change',render);
+document.getElementById("modal-close").onclick=()=>document.getElementById("modal-bg").classList.remove("open");
+document.getElementById("modal-bg").onclick=e=>{if(e.target===document.getElementById("modal-bg"))document.getElementById("modal-bg").classList.remove("open");};
+document.getElementById("search").addEventListener("input",render);
+
+buildTags();
 render();
 </script>
 </body>
